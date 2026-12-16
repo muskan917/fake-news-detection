@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>My History</h1>
+{% for r in rows %}
+<div class="card">
+  <p><span class="tag {{ r['label']|lower }}">{{ r['label'] }}</span>
+     {{ r['confidence'] }}% &middot; {{ r['created_at'] }}</p>
+  <p>{{ r['news_text']|truncate(300) }}</p>
+  <form method="post" action="{{ url_for('main.feedback', check_id=r['id']) }}" class="row">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <select name="is_correct">
+      <option value="1" {% if r['is_correct'] == 1 %}selected{% endif %}>Prediction correct</option>
+      <option value="0" {% if r['is_correct'] == 0 %}selected{% endif %}>Prediction wrong</option>
+    </select>
+    <input name="comment" maxlength="500" placeholder="Comment" value="{{ r['comment'] or '' }}">
+    <button>Save</button>
+  </form>
+</div>
+{% else %}
+<p>No checks yet.</p>
+{% endfor %}
+{% endblock %}

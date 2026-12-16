@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Check News</h1>
+<form method="post" class="card">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <textarea id="news" name="news_text" rows="10" minlength="20" maxlength="50000" required
+            placeholder="Paste an English news headline or article">{{ text }}</textarea>
+  <small id="count"></small>
+  <button>Analyse</button>
+</form>
+{% if result %}
+<div class="result {{ result.label|lower }}">
+  <h2>{{ result.label }}</h2>
+  <p>Confidence: {{ result.confidence }}%</p>
+  <small>This is a statistical estimate, not a verdict on truth. Please verify from trusted sources.</small>
+</div>
+{% endif %}
+<script src="{{ url_for('static', filename='app.js') }}"></script>
+{% endblock %}

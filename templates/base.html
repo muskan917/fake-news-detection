@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Fake News Detection System</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<nav>
+  <strong>Fake News Detector</strong>
+  {% if g.user %}
+    <a href="{{ url_for('main.check') }}">Check News</a>
+    <a href="{{ url_for('main.history') }}">My History</a>
+    {% if g.user['is_admin'] %}<a href="{{ url_for('main.admin') }}">Admin</a>{% endif %}
+    <form method="post" action="{{ url_for('main.logout') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button class="link">Logout ({{ g.user['username'] }})</button>
+    </form>
+  {% else %}
+    <a href="{{ url_for('main.login') }}">Login</a>
+    <a href="{{ url_for('main.register') }}">Register</a>
+  {% endif %}
+</nav>
+<main>
+  {% for category, message in get_flashed_messages(with_categories=true) %}
+    <p class="msg {{ category }}">{{ message }}</p>
+  {% endfor %}
+  {% block content %}{% endblock %}
+</main>
+</body>
+</html>

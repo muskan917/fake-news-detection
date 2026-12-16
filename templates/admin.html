@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Admin Dashboard</h1>
+<div class="stats">
+  {% for name, value in stats.items() %}<div class="card"><h2>{{ value }}</h2>{{ name }}</div>{% endfor %}
+</div>
+<h2>Train model</h2>
+<form method="post" action="{{ url_for('main.admin_train') }}" enctype="multipart/form-data" class="card">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <label>CSV file with columns <code>text,label</code> <input type="file" name="dataset" accept=".csv" required></label>
+  <button>Upload and Train</button>
+</form>
+{% if comparison %}
+<h2>Comparison (this run)</h2>
+<div class="scroll"><table>
+  <tr><th>Model</th><th>Accuracy</th><th>Precision</th><th>Recall</th><th>F1</th><th>Confusion [[TN,FP],[FN,TP]]</th></tr>
+  {% for m in comparison %}
+  <tr><td>{{ m.model_name }}</td><td>{{ '%.3f'|format(m.accuracy) }}</td><td>{{ '%.3f'|format(m.precision_s) }}</td>
+      <td>{{ '%.3f'|format(m.recall_s) }}</td><td>{{ '%.3f'|format(m.f1) }}</td><td>{{ m.confusion }}</td></tr>
+  {% endfor %}
+</table></div>
+{% endif %}
+<h2>Model versions</h2>
+<div class="scroll"><table>
+  <tr><th>ID</th><th>Model</th><th>Rows</th><th>Accuracy</th><th>Precision</th><th>Recall</th><th>F1</th><th>Trained at</th></tr>
+  {% for v in versions %}
+  <tr><td>{{ v['id'] }}</td><td>{{ v['model_name'] }}</td><td>{{ v['rows_used'] }}</td>
+      <td>{{ '%.3f'|format(v['accuracy']) }}</td><td>{{ '%.3f'|format(v['precision_s']) }}</td>
+      <td>{{ '%.3f'|format(v['recall_s']) }}</td><td>{{ '%.3f'|format(v['f1']) }}</td><td>{{ v['trained_at'] }}</td></tr>
+  {% endfor %}
+</table></div>
+{% endblock %}
